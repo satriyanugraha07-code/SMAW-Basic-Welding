@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Weld SMAW - Pembelajaran Las Interaktif SMK</title>
+  <meta name="description" content="Aplikasi pembelajaran interaktif pengelasan SMAW (Shielded Metal Arc Welding) untuk siswa SMK. Dilengkapi dengan simulator las virtual, game APD, dan kalkulator parameter pengelasan.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-orange"></div>
+  <div class="ambient-glow glow-blue"></div>
+
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 22H22L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 6L5 20H19L12 6Z" fill="currentColor" opacity="0.3"/>
+          <circle cx="12" cy="14" r="2" fill="currentColor"/>
+          <path d="M12 12V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <h1>E-WELD SMAW</h1>
+          <span>VIRTUAL CLASSROOM</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          Dashboard
+        </button>
+        <button class="nav-btn" data-tab="workstation" id="nav-workstation">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          Stasiun Kerja
+        </button>
+        <button class="nav-btn" data-tab="apd" id="nav-apd">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Game APD (K3)
+          <span class="status-badge badge-missing" id="apd-nav-badge">X</span>
+        </button>
+        <button class="nav-btn" data-tab="calculator" id="nav-calculator">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+          Kalkulator Las
+        </button>
+        <button class="nav-btn locked" data-tab="simulator" id="nav-simulator" disabled>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Simulator Las
+          <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="welder-card">
+          <div class="welder-avatar">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
+              <path d="M12 2a5 5 0 0 0-5 5v3a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5zm0 13c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5z"/>
+            </svg>
+          </div>
+          <div class="welder-info">
+            <span class="welder-label">Siswa Welder:</span>
+            <input type="text" id="welder-name-input" value="Siswa SMK" placeholder="Nama Anda..." maxlength="20">
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header / Bar -->
+      <header class="top-bar">
+        <div class="header-title">
+          <h2 id="current-section-title">Dashboard Pembelajaran</h2>
+          <p id="current-section-subtitle">Selamat datang di Kelas Las Virtual SMAW</p>
+        </div>
+        <div class="header-status">
+          <div class="status-item">
+            <span class="label">Status Safety K3:</span>
+            <span class="value text-red" id="status-safety">BELUM AMAN</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Skor Terbaik:</span>
+            <span class="value text-orange" id="best-welding-score">N/A</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Sections -->
+      <div class="content-body">
+        
+        <!-- ================= SECTION: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="content-section active">
+          <div class="dashboard-hero">
+            <div class="hero-text">
+              <h2>Kuasai Teknik Pengelasan SMAW secara Virtual!</h2>
+              <p>Aplikasi ini dirancang khusus untuk membantumu mempelajari teori dasar, keselamatan kerja (K3), parameter pengelasan, hingga mempraktikkan gerakan mengelas melalui simulator virtual yang realistis sebelum melakukan pengelasan nyata di bengkel sekolah.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary btn-lg" onclick="switchTab('workstation')">Mulai Belajar (Stasiun Kerja)</button>
+              </div>
+            </div>
+            <div class="hero-graphic">
+              <!-- Animated Glowing Welder Mask SVG -->
+              <svg viewBox="0 0 200 200" class="welding-mask-glow" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="spark-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ff7b00" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#ff7b00" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="100" cy="140" r="40" fill="url(#spark-glow)" class="spark-circle"/>
+                <!-- Welding Helmet Mask Outer -->
+                <path d="M50,40 C50,20 150,20 150,40 C150,55 160,80 155,120 C150,160 120,180 100,180 C80,180 50,160 45,120 C40,80 50,55 50,40 Z" fill="#1e2230" stroke="#ff7b00" stroke-width="3"/>
+                <!-- Helmet Shield/Glass visor -->
+                <rect x="75" y="70" width="50" height="35" rx="5" fill="#0d1117" stroke="#00e5ff" stroke-width="2"/>
+                <rect x="80" y="75" width="40" height="25" fill="#00ffcc" opacity="0.3" class="visor-glow"/>
+                <path d="M60,110 L140,110" stroke="#2a3045" stroke-width="4" stroke-linecap="round"/>
+                <!-- Spark particles generated in CSS -->
+                <circle cx="100" cy="140" r="3" fill="#ffffff" class="particle p1"/>
+                <circle cx="90" cy="135" r="2.5" fill="#ffea00" class="particle p2"/>
+                <circle cx="115" cy="145" r="2" fill="#ff7b00" class="particle p3"/>
+                <circle cx="80" cy="150" r="1.5" fill="#ffffff" class="particle p4"/>
+              </svg>
+            </div>
+          </div>
+
+          <h3 class="section-divider">Alur Pembelajaran Interaktif</h3>
+          <div class="grid-steps">
+            <div class="step-card" onclick="switchTab('workstation')">
+              <div class="step-num">01</div>
+              <h4>Stasiun Kerja SMAW</h4>
+              <p>Pelajari sirkuit listrik pengelasan, perlengkapan las, dan fungsi setiap alat pengelasan secara detail.</p>
+              <span class="step-link">Pelajari Alat &rarr;</span>
+            </div>
+            <div class="step-card" onclick="switchTab('apd')">
+              <div class="step-num">02</div>
+              <h4>Alat Pelindung Diri (K3)</h4>
+              <p>Lindungi welder-mu! Pasang masker, helm las, sarung tangan, apron, dan sepatu safety untuk membuka simulator.</p>
+              <span class="step-link">Mainkan Game APD &rarr;</span>
+            </div>
+            <div class="step-card" onclick="switchTab('calculator')">
+              <div class="step-num">03</div>
+              <h4>Kalkulator Parameter</h4>
+              <p>Pahami kode elektroda AWS (E6013/E7018) dan cara menentukan arus (Ampere) yang ideal agar hasil las sempurna.</p>
+              <span class="step-link">Atur Parameter &rarr;</span>
+            </div>
+            <div class="step-card" onclick="switchTab('simulator')">
+              <div class="step-num">04</div>
+              <h4>Simulator Las Virtual</h4>
+              <p>Latihlah stabilitas tanganmu menjaga panjang busur, kecepatan jalan, dan kemiringan elektroda. Ketok terak lasnya dan cek nilaimu!</p>
+              <span class="step-link" id="dashboard-simulator-link">Buka Simulator (Terkunci) &rarr;</span>
+            </div>
+          </div>
+
+          <div class="dashboard-info-box">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            </div>
+            <div class="info-content">
+              <h4>Tahukah Kamu? (Mengenal SMAW)</h4>
+              <p><strong>SMAW (Shielded Metal Arc Welding)</strong> atau sering disebut Las Busur Listrik Terlindung adalah proses pengelasan yang menggunakan busur listrik antara elektroda bersalutan flux dengan logam induk. Panas busur listrik mencairkan ujung elektroda dan logam induk secara bersamaan hingga membeku membentuk manik las yang terlindungi oleh terak (*slag*) agar tidak bereaksi dengan udara luar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION: WORKSTATION ================= -->
+        <section id="tab-workstation" class="content-section">
+          <div class="workstation-container">
+            <!-- Interative Station Graphic (SVG mapping or structured boxes) -->
+            <div class="workstation-map-card">
+              <h3>Skema Rangkaian Mesin Las SMAW</h3>
+              <p class="card-instruction">Klik pada lingkaran bercahaya (Hotspot) untuk mengetahui nama dan detail fungsi komponen tersebut!</p>
+              
+              <div class="interactive-diagram-wrapper">
+                <!-- SVG Diagram of Welding Circuit -->
+                <svg viewBox="0 0 600 350" class="workstation-svg" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Welding Machine Box -->
+                  <rect x="50" y="80" width="160" height="140" rx="10" fill="#1e2230" stroke="#ff7b00" stroke-width="3"/>
+                  <rect x="70" y="110" width="50" height="30" fill="#0d1117" rx="3" stroke="#2a3045"/>
+                  <!-- Digital screen -->
+                  <text x="95" y="130" fill="#00e5ff" font-family="JetBrains Mono" font-size="14" text-anchor="middle" font-weight="bold">110 A</text>
+                  <!-- Dial knob -->
+                  <circle cx="160" cy="125" r="12" fill="#2a3045" stroke="#ff7b00" stroke-width="1.5"/>
+                  <line x1="160" y1="125" x2="167" y2="118" stroke="#ff7b00" stroke-width="2"/>
+                  <!-- Terminals -->
+                  <circle cx="90" cy="185" r="10" fill="#ff3333"/>
+                  <text x="90" y="189" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">+</text>
+                  <circle cx="160" cy="185" r="10" fill="#3333ff"/>
+                  <text x="160" y="189" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">-</text>
+
+                  <!-- Ground Cable (-) -->
+                  <path d="M160,195 C160,250 350,250 380,240" fill="none" stroke="#2b2d3c" stroke-width="6" stroke-linecap="round"/>
+                  <!-- Ground Clamp -->
+                  <rect x="375" y="230" width="30" height="15" rx="3" fill="#ff7b00"/>
+                  <!-- Workpiece (Iron plates) -->
+                  <rect x="360" y="245" width="180" height="20" fill="#64748b" stroke="#475569" stroke-width="2"/>
+                  <line x1="450" y1="245" x2="450" y2="265" stroke="#ffea00" stroke-width="1.5" stroke-dasharray="3,3"/> <!-- joint line -->
+
+                  <!-- Electrode Cable (+) -->
+                  <path d="M90,195 C90,290 280,290 290,180" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>
+                  <!-- Electrode Holder (Stang Las) -->
+                  <path d="M285,185 L320,150" stroke="#1e2230" stroke-width="10" stroke-linecap="round"/>
+                  <path d="M305,165 L350,120" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/> <!-- Electrode -->
+                  <!-- Welding Arc effect (flashing sparks placeholder) -->
+                  <circle cx="350" cy="120" r="12" fill="#00e5ff" opacity="0.3" class="circuit-arc-glow"/>
+                  <circle cx="350" cy="120" r="4" fill="#ffffff"/>
+
+                  <!-- Hotspot Triggers -->
+                  <!-- 1. Welding Machine -->
+                  <g class="diagram-hotspot" data-item="mesin-las" transform="translate(130, 160)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 2. Electrode Cable -->
+                  <g class="diagram-hotspot" data-item="kabel-las" transform="translate(180, 275)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 3. Ground Cable -->
+                  <g class="diagram-hotspot" data-item="kabel-massa" transform="translate(250, 235)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 4. Electrode Holder -->
+                  <g class="diagram-hotspot" data-item="tang-las" transform="translate(295, 175)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 5. Electrode -->
+                  <g class="diagram-hotspot" data-item="elektroda" transform="translate(330, 140)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 6. Ground Clamp -->
+                  <g class="diagram-hotspot" data-item="klem-massa" transform="translate(390, 225)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                  <!-- 7. Workpiece -->
+                  <g class="diagram-hotspot" data-item="benda-kerja" transform="translate(480, 235)">
+                    <circle cx="0" cy="0" r="16" class="hotspot-outer"/>
+                    <circle cx="0" cy="0" r="8" class="hotspot-inner"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Detail Info Card on Clicked Item -->
+            <div class="workstation-info-panel" id="workstation-info-panel">
+              <div class="empty-info-state" id="workstation-empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                </svg>
+                <p>Klik hotspot pada diagram rangkaian pengelasan di samping untuk melihat penjelasan lengkap alat kerja.</p>
+              </div>
+
+              <!-- Dinamically Populated Content -->
+              <div class="info-content-card hidden" id="workstation-content-card">
+                <div class="card-header">
+                  <span class="card-badge" id="info-badge">KOMPONEN UTAMA</span>
+                  <h3 id="info-title">Mesin Las SMAW</h3>
+                </div>
+                <div class="card-body">
+                  <div class="info-image-placeholder" id="info-image">
+                    <!-- Loaded dynamically via js or CSS class -->
+                  </div>
+                  <p id="info-description">Deskripsi komponen dan bagaimana ia bekerja dalam rangkaian mesin las busur listrik terlindung SMAW.</p>
+                  
+                  <div class="technical-specs">
+                    <h5>Spesifikasi / Ketentuan Penting:</h5>
+                    <ul id="info-specs">
+                      <li>Tegangan output dapat disesuaikan.</li>
+                      <li>Menggunakan arus AC (Alternating Current) atau DC (Direct Current).</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Chipping hammer and wire brush info section -->
+          <div class="cleaning-tools-section">
+            <h3>Alat Pembersih Pasca Pengelasan (Alat Bantu)</h3>
+            <div class="cleaning-grid">
+              <div class="clean-card">
+                <div class="clean-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l4-4a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-4 4Z"/>
+                    <path d="m14.7 7.7-8.5 8.5L3 17.5l1.3 3.2 1.3-1.3 8.6-8.7"/>
+                    <path d="M16 11.5 12.5 8"/>
+                  </svg>
+                </div>
+                <div class="clean-text">
+                  <h4>Palu Terak (Chipping Hammer)</h4>
+                  <p>Digunakan untuk membersihkan terak (*slag*) hasil las yang menutupi manik las. Caranya dengan mengetuk pelan pada bagian terak yang membeku hingga terkelupas lepas.</p>
+                </div>
+              </div>
+              <div class="clean-card">
+                <div class="clean-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+                    <rect x="3" y="10" width="18" height="6" rx="2"/>
+                    <path d="M6 16v3M10 16v3M14 16v3M18 16v3"/>
+                    <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/>
+                  </svg>
+                </div>
+                <div class="clean-text">
+                  <h4>Sikat Baja (Wire Brush)</h4>
+                  <p>Digunakan untuk menyikat sisa-sisa debu terak las atau membersihkan kotoran/karat pada permukaan plat besi sebelum dilas agar logam terpadu dengan sempurna.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION: GAME APD ================= -->
+        <section id="tab-apd" class="content-section">
+          <div class="apd-layout">
+            
+            <!-- APD Wardrobe / Selection Panel -->
+            <div class="apd-selection-panel">
+              <h3>Lemari Alat Pelindung Diri (APD)</h3>
+              <p class="panel-instruction">Pilih APD yang tepat untuk dikenakan pada Welder agar aman dari sengatan listrik, radiasi sinar UV, gas beracun, dan percikan api las cair!</p>
+              
+              <div class="apd-items-grid" id="apd-wardrobe">
+                <!-- Helm Las -->
+                <div class="apd-item-card" data-apd="helm" draggable="true" id="card-apd-helm">
+                  <div class="item-visual apd-icon-helm"></div>
+                  <div class="item-info">
+                    <h5>Helm / Topeng Las</h5>
+                    <p>Melindungi mata dari sinar UV/IR intens tinggi & percikan api las.</p>
+                  </div>
+                  <button class="btn-equip" onclick="equipAPD('helm')">Pasang</button>
+                </div>
+
+                <!-- Apron Kulit -->
+                <div class="apd-item-card" data-apd="apron" draggable="true" id="card-apd-apron">
+                  <div class="item-visual apd-icon-apron"></div>
+                  <div class="item-info">
+                    <h5>Apron Kulit Dada</h5>
+                    <p>Melindungi tubuh dari panas radiasi & percikan bunga api las.</p>
+                  </div>
+                  <button class="btn-equip" onclick="equipAPD('apron')">Pasang</button>
+                </div>
+
+                <!-- Sarung Tangan Kulit -->
+                <div class="apd-item-card" data-apd="sarung-tangan" draggable="true" id="card-apd-sarung-tangan">
+                  <div class="item-visual apd-icon-gloves"></div>
+                  <div class="item-info">
+                    <h5>Sarung Tangan Kulit</h5>
+                    <p>Melindungi tangan dari sengatan listrik & material panas.</p>
+                  </div>
+                  <button class="btn-equip" onclick="equipAPD('sarung-tangan')">Pasang</button>
+                </div>
+
+                <!-- Sepatu Safety -->
+                <div class="apd-item-card" data-apd="sepatu" draggable="true" id="card-apd-sepatu">
+                  <div class="item-visual apd-icon-boots"></div>
+                  <div class="item-info">
+                    <h5>Sepatu Safety Kulit</h5>
+                    <p>Isolasi sengatan listrik & melindungi kaki dari kejatuhan benda.</p>
+                  </div>
+                  <button class="btn-equip" onclick="equipAPD('sepatu')">Pasang</button>
+                </div>
+
+                <!-- Masker Respirator -->
+                <div class="apd-item-card" data-apd="respirator" draggable="true" id="card-apd-respirator">
+                  <div class="item-visual apd-icon-mask"></div>
+                  <div class="item-info">
+                    <h5>Masker / Respirator</h5>
+                    <p>Menyaring asap beracun hasil pembakaran flux elektroda.</p>
+                  </div>
+                  <button class="btn-equip" onclick="equipAPD('respirator')">Pasang</button>
+                </div>
+
+                <!-- SANDAL JEPIT (BAHAYA) -->
+                <div class="apd-item-card danger-item" data-apd="sandal" id="card-apd-sandal">
+                  <div class="item-visual apd-icon-sandal"></div>
+                  <div class="item-info">
+                    <h5>Sandal Jepit</h5>
+                    <p>Tidak aman! Kaki berisiko terbakar percikan las & tersetrum.</p>
+                  </div>
+                  <button class="btn-equip danger-btn" onclick="equipDangerousItem('sandal')">Pasang</button>
+                </div>
+
+                <!-- TOPI KOBOI (TIDAK BERGUNA UNTUK LAS) -->
+                <div class="apd-item-card danger-item" data-apd="topi" id="card-apd-topi">
+                  <div class="item-visual apd-icon-topi"></div>
+                  <div class="item-info">
+                    <h5>Topi Koboi</h5>
+                    <p>Tidak melindungi wajah dan mata dari sinar ultraviolet las.</p>
+                  </div>
+                  <button class="btn-equip danger-btn" onclick="equipDangerousItem('topi')">Pasang</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Welder Character Avatar Panel (Drop target) -->
+            <div class="apd-character-panel">
+              <h3>Welder Avatar K3</h3>
+              
+              <div class="welder-avatar-viewport" id="welder-avatar-dropzone">
+                <!-- Base silhouette outline SVG -->
+                <svg viewBox="0 0 200 320" class="welder-outline-svg" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Head -->
+                  <circle cx="100" cy="55" r="22" fill="#242b3d" stroke="#475569" stroke-width="2" id="base-head"/>
+                  <!-- Eyes -->
+                  <circle cx="92" cy="53" r="3" fill="#64748b" id="base-eye-l"/>
+                  <circle cx="108" cy="53" r="3" fill="#64748b" id="base-eye-r"/>
+                  <!-- Body -->
+                  <path d="M60,100 C60,90 140,90 140,100 L145,210 L55,210 Z" fill="#2d3748" stroke="#475569" stroke-width="2" id="base-body"/>
+                  <!-- Arms -->
+                  <path d="M55,100 L30,170" stroke="#2d3748" stroke-width="12" stroke-linecap="round" id="base-arm-l"/>
+                  <path d="M145,100 L170,170" stroke="#2d3748" stroke-width="12" stroke-linecap="round" id="base-arm-r"/>
+                  <!-- Legs -->
+                  <rect x="68" y="210" width="26" height="75" fill="#1e2530" stroke="#475569" stroke-width="2" id="base-leg-l"/>
+                  <rect x="106" y="210" width="26" height="75" fill="#1e2530" stroke="#475569" stroke-width="2" id="base-leg-r"/>
+
+                  <!-- Dynamic APD Layers (toggle visibility in JS) -->
+                  <!-- 1. Safety Shoes (Sepatu) -->
+                  <g class="apd-layer hidden" id="layer-sepatu" fill="#111" stroke="#00e5ff" stroke-width="1.5">
+                    <!-- Left shoe -->
+                    <path d="M58,285 L98,285 L98,305 C98,305 85,310 58,305 Z"/>
+                    <!-- Right shoe -->
+                    <path d="M102,285 L142,285 L142,305 C142,305 115,310 102,305 Z"/>
+                  </g>
+
+                  <!-- 2. Leather Apron (Apron) -->
+                  <g class="apd-layer hidden" id="layer-apron" fill="#b45309" stroke="#78350f" stroke-width="1.5">
+                    <!-- Apron body -->
+                    <path d="M72,110 L128,110 L132,205 L68,205 Z"/>
+                    <!-- Neck strap -->
+                    <path d="M80,110 C80,95 120,95 120,110" fill="none" stroke="#451a03" stroke-width="3"/>
+                  </g>
+
+                  <!-- 3. Respirator Mask (Respirator) -->
+                  <g class="apd-layer hidden" id="layer-respirator" fill="#475569" stroke="#334155" stroke-width="1.5">
+                    <!-- Mask body centered on face -->
+                    <path d="M88,52 C88,72 112,72 112,52 L100,68 Z"/>
+                    <!-- Filter canisters -->
+                    <circle cx="85" cy="60" r="7" fill="#64748b"/>
+                    <circle cx="115" cy="60" r="7" fill="#64748b"/>
+                  </g>
+
+                  <!-- 4. Welding Gloves (Sarung Tangan) -->
+                  <g class="apd-layer hidden" id="layer-sarung-tangan" fill="#b45309" stroke="#78350f" stroke-width="1.5">
+                    <!-- Left hand glove -->
+                    <path d="M22,160 C22,160 10,175 14,185 L32,185 Z"/>
+                    <!-- Right hand glove -->
+                    <path d="M178,160 C178,160 190,175 186,185 L168,185 Z"/>
+                  </g>
+
+                  <!-- 5. Welding Helmet (Helm) -->
+                  <g class="apd-layer hidden" id="layer-helm">
+                    <!-- Helmet shell -->
+                    <path d="M74,58 C74,22 126,22 126,58 C126,75 130,85 122,98 C115,108 85,108 78,98 C70,85 74,75 74,58 Z" fill="#0f172a" stroke="#ff7b00" stroke-width="2"/>
+                    <!-- Vizor outline -->
+                    <rect x="86" y="50" width="28" height="20" rx="3" fill="#0f172a" stroke="#00e5ff" stroke-width="1.5"/>
+                    <!-- Dark green filter screen -->
+                    <rect x="89" y="53" width="22" height="14" rx="1" fill="#064e3b" class="helmet-screen-sparkle"/>
+                  </g>
+                </svg>
+
+                <!-- Status Checklists overlaying character -->
+                <div class="apd-checklist-box">
+                  <h4>Checklist K3 Welder:</h4>
+                  <ul>
+                    <li id="check-helm"><span class="check-icon">X</span> Topeng Las</li>
+                    <li id="check-apron"><span class="check-icon">X</span> Apron Kulit</li>
+                    <li id="check-sarung-tangan"><span class="check-icon">X</span> Sarung Tangan Kulit</li>
+                    <li id="check-sepatu"><span class="check-icon">X</span> Sepatu Safety</li>
+                    <li id="check-respirator"><span class="check-icon">X</span> Masker Respirator</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Control actions for the game -->
+              <div class="apd-actions">
+                <button class="btn btn-secondary" onclick="resetAPD()">Lepas Semua APD</button>
+                <button class="btn btn-primary" id="btn-validate-apd" onclick="validateAPD()">Verifikasi Kelayakan K3</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION: CALCULATOR ================= -->
+        <section id="tab-calculator" class="content-section">
+          <!-- AWS Code Explainer Component -->
+          <div class="electrode-code-card">
+            <h3>Panduan Kode Elektroda AWS (American Welding Society)</h3>
+            <p>Klik setiap bagian dari kode elektroda di bawah ini untuk melihat interpretasi tekniknya!</p>
+            
+            <div class="electrode-interactive-code">
+              <span class="code-part" id="part-e" data-explain="e">E</span>
+              <span class="code-part" id="part-strength" data-explain="strength">60</span>
+              <span class="code-part" id="part-position" data-explain="position">1</span>
+              <span class="code-part" id="part-coating" data-explain="coating">3</span>
+            </div>
+
+            <!-- Display box for explanation -->
+            <div class="explanation-display-box" id="electrode-explanation-box">
+              <h4>Klik kode di atas untuk melihat penjelasannya!</h4>
+              <p>Misalnya, elektroda <strong>E6013</strong> adalah tipe elektroda yang paling umum digunakan oleh praktikan pemula karena busurnya sangat stabil dan slagnya mudah dibersihkan.</p>
+            </div>
+          </div>
+
+          <!-- Parameter Calculator: Diameter vs Ampere -->
+          <div class="calc-parameter-layout">
+            <div class="calc-inputs-card">
+              <h3>Kalkulator Parameter Ampere SMAW</h3>
+              <p class="card-instruction">Pilih elektroda dan atur arus las (Ampere) untuk mendapatkan saran hasil pengelasan.</p>
+              
+              <div class="form-group">
+                <label>Pilih Tipe Elektroda:</label>
+                <div class="radio-toggle-group">
+                  <input type="radio" id="type-e6013" name="electrode-type" value="E6013" checked>
+                  <label for="type-e6013">E6013 (Rutil - Umum)</label>
+                  
+                  <input type="radio" id="type-e7018" name="electrode-type" value="E7018">
+                  <label for="type-e7018">E7018 (Low Hydrogen - Kuat)</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Pilih Diameter Inti Elektroda:</label>
+                <div class="diameter-selector-grid">
+                  <button class="diameter-btn active" data-dia="2.0">2.0 mm</button>
+                  <button class="diameter-btn" data-dia="2.6">2.6 mm</button>
+                  <button class="diameter-btn" data-dia="3.2">3.2 mm</button>
+                  <button class="diameter-btn" data-dia="4.0">4.0 mm</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="slider-label-row">
+                  <label for="ampere-slider">Arus Pengelasan (Ampere):</label>
+                  <span class="value-display" id="ampere-val">75 A</span>
+                </div>
+                <input type="range" id="ampere-slider" min="20" max="220" value="75" class="custom-slider">
+                <div class="slider-limits">
+                  <span>Min: 20 A</span>
+                  <span>Max: 220 A</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculator Output / Gauges -->
+            <div class="calc-output-card">
+              <h3>Hasil Analisis Arus</h3>
+              
+              <!-- Dial gauge indicating range -->
+              <div class="gauge-wrapper">
+                <div class="gauge-body">
+                  <div class="gauge-arc"></div>
+                  <div class="gauge-needle" id="needle"></div>
+                  <div class="gauge-center"></div>
+                </div>
+                <div class="gauge-labels">
+                  <span class="lbl-low text-blue">Rendah</span>
+                  <span class="lbl-ideal text-green">Ideal</span>
+                  <span class="lbl-high text-red">Tinggi</span>
+                </div>
+              </div>
+
+              <!-- Output Status and Description -->
+              <div class="calc-feedback-box" id="calc-feedback">
+                <div class="feedback-status status-ideal" id="feedback-status">AMPERE IDEAL</div>
+                <h4 id="feedback-headline">Kombinasi Sempurna untuk Diameter 2.6mm</h4>
+                <p id="feedback-text">Dengan arus 75 Ampere, pencairan kawat elektroda akan stabil. Penetrasi las cukup dalam, percikan api las (*spatter*) relatif sedikit, dan terak (*slag*) akan menutupi hasil lasan secara rapi.</p>
+              </div>
+
+              <div class="calc-action">
+                <button class="btn btn-primary btn-full" id="btn-apply-params" onclick="applyParamsToSimulator()">
+                  Gunakan Parameter Ini di Simulator &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION: SIMULATOR ================= -->
+        <section id="tab-simulator" class="content-section">
+          <!-- Main Simulator Grid -->
+          <div class="simulator-layout">
+            
+            <!-- Left sidebar: Parameters and Real-time gauges -->
+            <div class="sim-sidebar">
+              <div class="param-status-card">
+                <h4>Parameter Aktif</h4>
+                <div class="active-param-row">
+                  <span>Elektroda:</span>
+                  <strong id="sim-active-electrode">E6013</strong>
+                </div>
+                <div class="active-param-row">
+                  <span>Diameter:</span>
+                  <strong id="sim-active-dia">2.6 mm</strong>
+                </div>
+                <div class="active-param-row">
+                  <span>Arus Las:</span>
+                  <strong id="sim-active-amp">75 A</strong>
+                </div>
+                <div class="active-param-row">
+                  <span>Sudut Jalan:</span>
+                  <strong id="sim-active-angle">75&deg;</strong>
+                </div>
+              </div>
+
+              <div class="sim-gauges-card">
+                <h4>Panduan Parameter Pengelasan</h4>
+                
+                <!-- Arc Length Meter -->
+                <div class="sim-gauge-bar">
+                  <div class="gauge-bar-label">
+                    <span>Panjang Busur (Jarak)</span>
+                    <span class="gauge-bar-val" id="val-sim-arc">Ideal</span>
+                  </div>
+                  <div class="gauge-bar-track">
+                    <div class="bar-range range-low" style="width: 35%"></div>
+                    <div class="bar-range range-ideal" style="width: 30%"></div>
+                    <div class="bar-range range-high" style="width: 35%"></div>
+                    <div class="bar-indicator" id="ind-sim-arc" style="left: 50%"></div>
+                  </div>
+                </div>
+
+                <!-- Speed Meter -->
+                <div class="sim-gauge-bar">
+                  <div class="gauge-bar-label">
+                    <span>Kecepatan Jalan (Speed)</span>
+                    <span class="gauge-bar-val" id="val-sim-speed">Sesuai</span>
+                  </div>
+                  <div class="gauge-bar-track">
+                    <div class="bar-range range-low" style="width: 30%"></div>
+                    <div class="bar-range range-ideal" style="width: 40%"></div>
+                    <div class="bar-range range-high" style="width: 30%"></div>
+                    <div class="bar-indicator" id="ind-sim-speed" style="left: 50%"></div>
+                  </div>
+                </div>
+
+                <!-- Audio options -->
+                <div class="audio-panel-card">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="toggle-weld-sound" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                  <span class="toggle-label">Efek Suara Las (Web Audio API)</span>
+                </div>
+              </div>
+              
+              <div class="sim-instructions-card">
+                <h4>Cara Mengelas Virtual:</h4>
+                <ol>
+                  <li>Klik tombol <strong>"Mulai Mengelas"</strong>.</li>
+                  <li>Arahkan kursor/sentuhan ke titik awal las (di kiri garis sambungan).</li>
+                  <li><strong>Tekan dan tahan tombol mouse kiri (click & drag)</strong> untuk menyalakan busur las.</li>
+                  <li>Tarik perlahan ke arah kanan sepanjang garis putus-putus.</li>
+                  <li>Jaga agar indikator <strong>Panjang Busur</strong> dan <strong>Kecepatan</strong> tetap berada di area <strong>HIJAU (Ideal)</strong>.</li>
+                  <li>Lepas klik mouse di ujung kanan untuk menyelesaikan las.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Central Canvas and Controller area -->
+            <div class="sim-workspace">
+              <!-- Simulator Canvas wrapper -->
+              <div class="canvas-container-card">
+                <div class="canvas-header">
+                  <div class="joint-select-row">
+                    <label for="joint-type">Jenis Sambungan:</label>
+                    <select id="joint-type">
+                      <option value="butt">Sambungan Tumpul (Butt Joint 1G)</option>
+                      <option value="fillet">Sambungan Sudut (Fillet Joint 2F)</option>
+                    </select>
+                  </div>
+                  <div class="sim-state-badge text-yellow" id="sim-current-state">SIAP MEMULAI</div>
+                </div>
+
+                <div class="canvas-relative-wrapper">
+                  <!-- The main drawing Canvas -->
+                  <canvas id="weldingCanvas" width="650" height="280"></canvas>
+                  
+                  <!-- Stick Electrode cursor projection overlay (controlled by JS canvas loop) -->
+                  <div class="welder-electrode-cursor" id="electrode-cursor-glow" style="display: none;"></div>
+                  
+                  <!-- Block screen for incomplete APD -->
+                  <div class="lock-overlay" id="sim-lock-overlay">
+                    <div class="lock-card">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="64" height="64" class="lock-warning-icon">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                      <h3>Akses Simulator Terkunci!</h3>
+                      <p>Demi keselamatan kerja (K3), Anda wajib menggunakan Alat Pelindung Diri (APD) secara lengkap sebelum mengoperasikan mesin las.</p>
+                      <button class="btn btn-primary" onclick="switchTab('apd')">Kenakan APD Welder &rarr;</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Simulation Action Controls -->
+                <div class="canvas-footer-controls">
+                  <div class="control-group">
+                    <label for="travel-angle-slider">Sudut Jalan Elektroda: <strong id="travel-angle-val">75&deg;</strong></label>
+                    <input type="range" id="travel-angle-slider" min="45" max="90" value="75">
+                  </div>
+                  
+                  <div class="action-buttons-group">
+                    <button class="btn btn-danger" id="btn-reset-weld" onclick="resetWeldingSimulation()">Reset Benda Kerja</button>
+                    <button class="btn btn-success" id="btn-start-weld" onclick="startWeldingMode()">Mulai Mengelas</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Post-weld Interaction Box (Chipping / Wire Brushing) -->
+              <div class="post-weld-panel hidden" id="post-weld-panel">
+                <div class="post-weld-header">
+                  <h3>Tahap Akhir: Pembersihan Terak & Sikat Baja</h3>
+                  <p>Ketok terak las (*slag*) berwarna cokelat tua yang menutupi logam menggunakan Palu Terak virtual, lalu gunakan Sikat Baja untuk memoles manik las agar berkilau bersih!</p>
+                </div>
+                
+                <div class="cleaning-interaction-row">
+                  <div class="tool-selections">
+                    <button class="tool-btn" id="tool-chipping" onclick="selectCleaningTool('chipping')">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l4-4a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-4 4Z"/>
+                        <path d="m14.7 7.7-8.5 8.5L3 17.5l1.3 3.2 1.3-1.3 8.6-8.7"/>
+                      </svg>
+                      Palu Terak (Slag)
+                    </button>
+                    <button class="tool-btn" id="tool-wirebrush" onclick="selectCleaningTool('brush')">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                        <rect x="3" y="10" width="18" height="6" rx="2"/>
+                        <path d="M6 16v3M10 16v3M14 16v3M18 16v3"/>
+                      </svg>
+                      Sikat Baja (Polish)
+                    </button>
+                  </div>
+                  
+                  <div class="cleaning-progress-box">
+                    <div class="progress-info-row">
+                      <span>Progres Pembersihan:</span>
+                      <span id="cleaning-progress-val">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                      <div class="progress-bar-fill" id="cleaning-progress-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  
+                  <button class="btn btn-primary" id="btn-finish-clean" onclick="calculateWeldingReport()" disabled>
+                    Lihat Laporan Hasil Las &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <!-- Welding Report Evaluation Card -->
+              <div class="report-card-overlay hidden" id="report-card-overlay">
+                <div class="report-card">
+                  <div class="report-header">
+                    <div class="medal-icon" id="report-medal">🥇</div>
+                    <div>
+                      <h3>Hasil Evaluasi Pengelasan SMAW</h3>
+                      <p>Nama Operator: <strong id="report-welder-name">Siswa SMK</strong></p>
+                    </div>
+                  </div>
+                  
+                  <div class="report-grid">
+                    <div class="report-stat-box">
+                      <span class="stat-label">Skor Akhir Kualitas</span>
+                      <span class="stat-value text-orange" id="report-final-score">85/100</span>
+                    </div>
+                    <div class="report-stat-box">
+                      <span class="stat-label">Poin Stabilitas Busur</span>
+                      <span class="stat-value text-blue" id="report-arc-score">90%</span>
+                    </div>
+                    <div class="report-stat-box">
+                      <span class="stat-label">Poin Konsistensi Kecepatan</span>
+                      <span class="stat-value text-green" id="report-speed-score">82%</span>
+                    </div>
+                  </div>
+                  
+                  <div class="report-defects">
+                    <h4>Analisis Hasil Lasan & Potensi Cacat Las:</h4>
+                    <ul id="report-defects-list">
+                      <li>Manik las rata dan stabil.</li>
+                      <li>Terjadi sedikit *spatter* akibat arus yang agak tinggi.</li>
+                    </ul>
+                  </div>
+
+                  <div class="report-action-row">
+                    <button class="btn btn-secondary" onclick="closeReportCard()">Tutup Laporan</button>
+                    <button class="btn btn-primary" onclick="tryAgainWelding()">Las Ulang (Latihan)</button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="app.js"></script>
+  <script src="simulator.js"></script>
+</body>
+</html>
